@@ -46,20 +46,28 @@ type Snapshot = { total: number; pressure: number; swapUsed: number; swapTotal: 
 const appOf = (comm: string) => comm.match(/([^/]+)\.app\//)?.[1] ?? comm.split('/').pop() ?? comm
 
 async function snapshot(): Promise<Snapshot> {
-  const [total, level, swap, ps] = await Promise.all([
+  const [total, level, swap, ps, top] = await Promise.all([
     run(['sysctl', '-n', 'hw.memsize']),
     run(['sysctl', '-n', 'kern.memorystatus_level']),
     run(['sysctl', '-n', 'vm.swapusage']),
-    run(['ps', '-axo', 'rss=,comm=']),
+    run(['ps', '-axo', 'pid=,comm=']),
+    run(['top', '-l', '1', '-stats', 'pid,mem']),
   ])
   const mb = (key: string) => Number(swap.match(new RegExp(`${key} = ([\\d.]+)M`))?.[1] ?? 0) * 2 ** 20
   const apps = new Map<string, App>()
+  // top's MEM is the footprint Activity Monitor shows, compressed and swapped pages included; ps's RSS misses them.
+  const unit: Record<string, number> = { B: 1, K: 2 ** 10, M: 2 ** 20, G: 2 ** 30 }
+  const footprint = new Map<string, number>()
+  for (const line of top.split('\n')) {
+    const m = line.trim().match(/^(\d+)\s+([\d.]+)([BKMG])/)
+    if (m) footprint.set(m[1], Number(m[2]) * unit[m[3]])
+  }
   for (const line of ps.split('\n')) {
     const m = line.trim().match(/^(\d+)\s+(.+)$/)
     if (!m) continue
     const name = appOf(m[2])
     const app = apps.get(name) ?? { name, bytes: 0, count: 0 }
-    app.bytes += Number(m[1]) * 1024
+    app.bytes += footprint.get(m[1]) ?? 0
     app.count++
     apps.set(name, app)
   }
@@ -81,7 +89,7 @@ function render() {
   const out: string[] = []
   if (data) {
     const swapPct = data.swapTotal ? (data.swapUsed / data.swapTotal) * 100 : 0
-    const size = Math.max(6, inner - 9 - 11)
+    const size = Math.max(2, inner - 9 - 11)
     out.push(...box('Memory', c.cyan, gb(data.total), [
       `${pad('Pressure', 9)}${bar(data.pressure, size)} ${tone(data.pressure)}${String(Math.round(data.pressure)).padStart(9)}%${c.reset}`,
       `${pad('Swap', 9)}${bar(swapPct, size)} ${tone(swapPct)}${`${(data.swapUsed / 2 ** 30).toFixed(1)}/${gb(data.swapTotal)}`.padStart(10)}${c.reset}`,
@@ -91,13 +99,16 @@ function render() {
     const top = data.apps.slice(0, rows)
     const rest = data.apps.slice(rows).reduce((sum, a) => sum + a.bytes, 0)
     const largest = top[0]?.bytes || 1
-    const nameWidth = Math.max(10, Math.min(22, inner - 30))
-    const lines = top.map((a) => {
-      const name = clip(a.name === 'claude' ? `Claude ×${a.count}` : a.name, nameWidth)
-      const share = (a.bytes / data!.total) * 100
-      return `${pad(name, nameWidth)} ${bar((a.bytes / largest) * 100, Math.max(4, inner - nameWidth - 14), rgb(74, 136, 232))} ${gb(a.bytes).padStart(7)} ${c.dim}${String(Math.round(share)).padStart(3)}%${c.reset}`
-    })
-    lines.push(`${c.dim}${pad('others', nameWidth)} ${' '.repeat(Math.max(4, inner - nameWidth - 14))} ${gb(rest).padStart(7)} ${String(Math.round((rest / data.total) * 100)).padStart(3)}%${c.reset}`)
+    const demand = data.apps.reduce((sum, a) => sum + a.bytes, 0) || 1
+    // Narrow pane: the bar goes first, then the share; the name and size always stay.
+    const withBar = inner >= 36
+    const withShare = inner >= 24
+    const nameWidth = Math.max(6, Math.min(22, inner - 8 - (withShare ? 5 : 0) - (withBar ? 14 : 0)))
+    const barWidth = Math.max(4, inner - nameWidth - 14)
+    const row = (label: string, bytes: number, graph: string) =>
+      `${pad(clip(label, nameWidth), nameWidth)} ${withBar ? `${graph} ` : ''}${gb(bytes).padStart(7)}${withShare ? ` ${c.dim}${String(Math.round((bytes / demand) * 100)).padStart(3)}%${c.reset}` : ''}`
+    const lines = top.map((a) => row(a.name === 'claude' ? `Claude ×${a.count}` : a.name, a.bytes, bar((a.bytes / largest) * 100, barWidth, rgb(74, 136, 232))))
+    lines.push(`${c.dim}${row('others', rest, ' '.repeat(barWidth))}${c.reset}`)
     out.push(...box('Apps', c.blue, '', lines, width), '')
   }
   out.push(`${c.dim}${updated || '…'} · q${c.reset}`)

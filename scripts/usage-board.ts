@@ -99,7 +99,7 @@ async function refresh() {
     limits = { five: latest(limits.five, line.rate_limits?.five_hour), seven: latest(limits.seven, line.rate_limits?.seven_day) }
     const dir = (line.cwd ?? s.cwd ?? '').split('/').pop() ?? '?'
     return [{
-      name: names.get(s.pid) ?? dir,
+      name: names.get(s.pid) ?? s.name ?? dir,
       model: line.model?.display_name ?? '?',
       effort: line.effort?.level ?? '',
       context: Math.round(line.context_window?.used_percentage ?? 0),
