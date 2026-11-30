@@ -7,7 +7,7 @@ argument-hint: <name> [tâche]
 # /wt-open
 
 Helper scripts (allowlisted — always invoke them instead of raw rex/cp/ln):
-- `~/.claude/scripts/wt-pane.sh <dir> <name> [claude args...] [--label <text>] [--prompt-file <path>] [--tint <#RRGGBB>] [--horizontal]` — split pane running `claude -n <name>` in a Rex pane beside this session, labelled `--label` (what the user reads; `<name>` stays the session's name). Pass a long initial prompt with `--prompt-file`. It refuses to open a second session on a worktree whose `claude` still runs, then replaces any stale pane with that label.
+- `~/.claude/scripts/wt-pane.sh <dir> <name> [claude args...] [--label <text>] [--prompt-file <path>] [--tint <#RRGGBB>] [--horizontal]` — split pane running `claude` in a Rex pane beside this session; the session and the pane are both named `--label` (default `<name>`). Pass a long initial prompt with `--prompt-file`. It refuses to open a second session on a worktree whose `claude` still runs, then replaces any stale pane with that label.
 - `~/.claude/scripts/wt-setup.sh <repo_root> <worktree>` — symlinks (`worktree.symlinkDirectories`), user permissions, `.worktreeinclude` files
 
 Rules: literal absolute paths everywhere; `git -C <path>`, never `cd && git`. Repo root: `git rev-parse --show-toplevel` (ask which project if not in a repo). Worktrees live in `<REPO_ROOT>/.claude/worktrees/<SLUG>`.

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Rex pane in <dir>, beside this session, running `claude -n <name>` and labelled --label (default <name>).
+# Rex pane in <dir>, beside this session, running `claude`, named and labelled --label (default <name>).
 # wt-pane.sh --close <dir>: closes every pane whose program runs in <dir>, this one excepted. The Rex side is wt-pane.lua.
 # zsh, not bash: bash 3.2's printf %q turns multibyte text into invalid UTF-8.
 # A pane rex-resume brings back after a restart has REX_BLOCK but no REX_SESSION: ask Rex which session holds it.
@@ -24,7 +24,7 @@ while [ $# -gt 0 ]; do
 done
 [ -z "$PROMPT_FILE" ] || [ -f "$PROMPT_FILE" ] || { echo "wt-pane.sh: prompt file not found: $PROMPT_FILE" >&2; exit 1; }
 [ -z "$TINT" ] || [[ "$TINT" =~ ^[0-9A-Fa-f]{6}$ ]] || { echo "wt-pane.sh: --tint takes #RRGGBB, got $TINT" >&2; exit 1; }
-CMD="claude -n $(printf %q "$NAME")"
+CMD="claude -n $(printf %q "$LABEL")"
 for a in "${ARGS[@]}"; do CMD+=" $(printf %q "$a")"; done
 [ -z "$PROMPT_FILE" ] || CMD+=" \"\$(cat $(printf %q "$PROMPT_FILE"))\""
 [ -z "$TINT" ] || CMD="printf '\\033]11;#$TINT\\007'; $CMD"

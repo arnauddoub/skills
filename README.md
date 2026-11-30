@@ -14,13 +14,13 @@ Claude Code skills for a git worktree workflow on macOS + [Rex](https://rex.supe
 | `/my-review [fixed-point]` | Two-axis code review (Standards + Spec, via [mattpocock/skills](https://github.com/mattpocock/skills)' `code-review`) reported as a verdict-first summary grouped by severity. This is what `/wt-review` launches in its pane. |
 | `/post-review [blocking\|all] [PR]` | Submit the findings of a review already in context as a GitHub review: bare **Approve** when nothing blocks, **Comment** otherwise (never request-changes), blocking points only by default. Cites what each finding contradicts; signs off as Claude. |
 
-Each pane is labelled with what it works on — `PRO-1787 · Transplant specific block`, `#5029 · group the patient's conditions…`, a project's name — while the Claude session keeps the worktree name (`claude -n`). Its background tells the kind of work apart: red for a `fix/` or `hotfix/` branch, blue for a project, green for a review, the theme's own for anything else.
+Each pane is labelled with what it works on — `PRO-1787 · Transplant specific block`, `#5029 · group the patient's conditions…`, a project's name — and the Claude session takes the same name (`claude -n`). Its background tells the kind of work apart: red for a `fix/` or `hotfix/` branch, blue for a project, green for a review, the theme's own for anything else.
 
 ## Layout
 
 - `skills/` — the skills; copy each directory into `~/.claude/skills/`
 - `scripts/` — helpers the skills call; copy into `~/.claude/scripts/` and `chmod +x` them
-  - `wt-pane.sh <dir> <name> [claude args...] [--label <text>] [--prompt-file <path>] [--tint <#RRGGBB>] [--horizontal]` — Rex pane running `claude -n <name>`, labelled `--label`; `--prompt-file` carries a long initial prompt. Refuses a second session on a worktree whose `claude` still runs, and replaces a stale pane left in it. `wt-pane.sh --close <dir>` closes every pane running in a worktree; the Rex side (listing, closing and splitting panes) is `wt-pane.lua`, run with `rex do` over one server connection
+  - `wt-pane.sh <dir> <name> [claude args...] [--label <text>] [--prompt-file <path>] [--tint <#RRGGBB>] [--horizontal]` — Rex pane running `claude`, the session and the pane both named `--label` (default `<name>`); `--prompt-file` carries a long initial prompt. Refuses a second session on a worktree whose `claude` still runs, and replaces a stale pane left in it. `wt-pane.sh --close <dir>` closes every pane running in a worktree; the Rex side (listing, closing and splitting panes) is `wt-pane.lua`, run with `rex do` over one server connection
   - `wt-setup.sh <repo_root> <worktree>` — symlinks (`worktree.symlinkDirectories` from your project settings), copies `.claude/settings.local.json` (permission allowlist) and `.worktreeinclude` files into the worktree
   - `wt-dev.sh <worktree> <slug> -- <command…>` / `wt-dev.sh --stop <slug>` — the dev pane of `/wt-dev`
   - `review-board.ts` — `bun review-board.ts --repo <checkout>`: PRs where you are a requested reviewer (Enter sends `/wt-review <n>` to the Claude session running in that checkout) and, below them, your own open PRs by review state
