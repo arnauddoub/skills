@@ -1,13 +1,14 @@
 #!/bin/zsh
 # Rex pane in <dir>, beside this session, running `claude`, named and labelled --label (default <name>).
-# wt-pane.sh --close <dir>: closes every pane whose program runs in <dir>, this one excepted. The Rex side is wt-pane.lua.
+# wt-pane.sh --close <dir>: stops its <name>-dev pane (wt-dev.sh --stop), then closes every pane whose program runs in <dir>,
+# this one excepted. The Rex side is wt-pane.lua.
 # zsh, not bash: bash 3.2's printf %q turns multibyte text into invalid UTF-8.
 # A pane rex-resume brings back after a restart has REX_BLOCK but no REX_SESSION: ask Rex which session holds it.
 [ -n "$REX_SESSION" ] || export REX_SESSION="$(rex whoami --json 2>/dev/null | jq -r '.session_id // empty')"
 [ -n "$REX_SESSION" ] && command -v rex >/dev/null || { echo "wt-pane.sh: needs a Rex terminal (no Rex session found)" >&2; exit 1; }
 LUA="${0:A:h}/wt-pane.lua"
 if [ "$1" = "--close" ]; then
-  D="${2%/}"; exec rex do "$LUA" close="${D:A}"
+  D="${2%/}"; "${0:A:h}/wt-dev.sh" --stop "${D:A:t}" >/dev/null; exec rex do "$LUA" close="${D:A}"
 fi
 DIR="${1%/}"; NAME="$2"; shift 2 || exit 1
 [ -d "$DIR" ] || { echo "usage: wt-pane.sh <dir> <name> [claude args...] [--label <text>] [--prompt-file <path>] [--tint <#RRGGBB>] [--horizontal] | wt-pane.sh --close <dir>" >&2; exit 1; }

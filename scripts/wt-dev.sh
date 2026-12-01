@@ -12,7 +12,21 @@ if [ "$1" = "--stop" ]; then
   [ -n "$2" ] || usage
   ids=$(blocks "$2-dev")
   [ -n "$ids" ] || { echo "no pane $2-dev"; exit 0; }
-  for b in ${(f)ids}; do rex block close "${S[@]}" "$b" >/dev/null && echo "closed $2-dev ($b)"; done
+  # Ctrl+C first: closing the pane hangs its program up, and one that only stops cleanly on SIGINT/SIGTERM
+  # (`lune up`) dies without stopping its services, which keep their ports.
+  # Idle: the pane's own shell is back in the foreground (its final `exec zsh -l`), or the pane is gone.
+  idle() {
+    local p; p=$(rex block call "${S[@]}" -b "$1" process 2>/dev/null) || return 0
+    [ "$(jq -r '(.foreground.pid // .child.pid) == .child.pid' <<< "$p")" = true ]
+  }
+  for b in ${(f)ids}; do
+    if ! idle "$b"; then
+      rex send-key "${S[@]}" -b "$b" ctrl+c >/dev/null
+      for _ in {1..60}; do idle "$b" && break; sleep 0.5; done
+      idle "$b" || echo "$2-dev: still running 30 s after Ctrl+C, closing it anyway" >&2
+    fi
+    rex block close "${S[@]}" "$b" >/dev/null 2>&1; echo "stopped $2-dev ($b)"
+  done
   exit 0
 fi
 
