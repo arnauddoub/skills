@@ -101,7 +101,7 @@ end
 
 local OPEN = '{ type: { nin: ["completed", "canceled", "duplicate"] } }'
 
--- A ticket pane offers its ticket; a project pane (a *-requirements worktree) offers the project and its open tickets.
+-- A ticket pane offers its ticket; a project pane (a *-requirements worktree) offers the project and my open tickets in it.
 local function pane_items(key, own, label, cwd)
   if own then
     local res = decode(rex.exec(linear_argv(key, ("{ issue(id: %q) { identifier title url state { name } } }"):format(own)), { timeout = 15 }))
@@ -112,7 +112,7 @@ local function pane_items(key, own, label, cwd)
   local slug = (cwd or ""):match("/worktrees/[^/]-%-(.+)%-requirements")
   local name = (label ~= "" and label ~= "shell") and label or (slug and slug:gsub("%-", " "))
   if not name then return {}, nil end
-  local query = ('{ projects(first: 1, filter: { name: { eqIgnoreCase: %q } }) { nodes { name url issues(first: 100, filter: { state: %s }) { nodes { identifier title url state { name } } } } } }'):format(name, OPEN)
+  local query = ('{ projects(first: 1, filter: { name: { eqIgnoreCase: %q } }) { nodes { name url issues(first: 100, filter: { state: %s, assignee: { isMe: { eq: true } } }) { nodes { identifier title url state { name } } } } } }'):format(name, OPEN)
   local res = decode(rex.exec(linear_argv(key, query), { timeout = 15 }))
   local project = res and res.data and res.data.projects.nodes[1]
   if not project then return {}, name end
