@@ -24,13 +24,14 @@ type Pr = {
   decision: string | null
   waiting: string[]
   approvedBy: string[]
+  ownersPending: string[]
   changesBy: string[]
 }
 
 const FIELDS = `nodes { ... on PullRequest {
   number title url isDraft updatedAt additions deletions reviewDecision author { login }
   commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
-  reviewRequests(first: 20) { nodes { requestedReviewer { ... on User { login } ... on Team { slug } } } }
+  reviewRequests(first: 20) { nodes { asCodeOwner requestedReviewer { ... on User { login } ... on Team { slug } } } }
   latestReviews(first: 20) { nodes { state author { login } } } } }`
 const QUERY = `{
   review: search(query: "is:pr is:open user-review-requested:@me archived:false", type: ISSUE, first: 50) { ${FIELDS} }
@@ -55,6 +56,7 @@ const toPr = (n: any): Pr => ({
   ci: n.commits.nodes[0]?.commit.statusCheckRollup?.state ?? null,
   decision: n.reviewDecision,
   waiting: n.reviewRequests.nodes.map((r: any) => r.requestedReviewer?.login ?? r.requestedReviewer?.slug).filter(Boolean),
+  ownersPending: n.reviewRequests.nodes.filter((r: any) => r.asCodeOwner).map((r: any) => r.requestedReviewer?.login ?? r.requestedReviewer?.slug).filter(Boolean),
   approvedBy: n.latestReviews.nodes.filter((r: any) => r.state === 'APPROVED').map((r: any) => r.author?.login).filter(Boolean),
   changesBy: n.latestReviews.nodes.filter((r: any) => r.state === 'CHANGES_REQUESTED').map((r: any) => r.author?.login).filter(Boolean),
 })
@@ -112,9 +114,9 @@ const TABS = [
     groups: (list: Pr[]): Group[] => {
       const waiting = (p: Pr) => (p.waiting.length ? `waiting for ${p.waiting.join(', ')}` : 'no reviewer requested')
       const approved = (p: Pr) => (p.approvedBy.length ? `approved by ${p.approvedBy.join(', ')}` : '')
-      // reviewDecision stays null when the ruleset asks for no approval: read the reviews themselves.
+      // reviewDecision stays null when the ruleset asks for no approval: read the reviews, and a code owner still requested blocks.
       const changes = (p: Pr) => p.decision === 'CHANGES_REQUESTED' || p.changesBy.length > 0
-      const ok = (p: Pr) => !changes(p) && (p.decision === 'APPROVED' || p.approvedBy.length > 0)
+      const ok = (p: Pr) => !changes(p) && !p.ownersPending.length && (p.decision === 'APPROVED' || p.approvedBy.length > 0)
       const ready = list.filter((p) => !p.draft)
       return [
         { title: 'Waiting for reviewers', color: c.orange, prs: ready.filter((p) => !changes(p) && !ok(p)), who: () => '', sub: waiting },
