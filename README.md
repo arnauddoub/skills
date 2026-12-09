@@ -31,6 +31,7 @@ Each pane is labelled with what it works on — `PRO-1787 · Transplant specific
   - `init.lua` — `⇧⌘=` evens the panes out, the boards (Reviews, Memory, Usage) at about half a column; `⇧⌘L` opens the pane's Linear ticket (a project pane lists the project's open tickets), `⇧⌘G` its pull requests, bottom-up for a stack; loads rex-resume. Reads a Linear API key from the keychain (`security add-generic-password -a "$USER" -s linear-api -w`), never from a file
   - `rex-resume-settings.json` — the programs [rex-resume](https://github.com/evgeny-golubev/rex-extensions) brings back after a restart; link it to `~/.config/rex/extensions/rex-resume/settings.json`
 - `claude/statusline.sh` — Claude Code status line (folder, branch, model, context), which also saves its input to `~/.claude/state/statusline/` for `usage-board.ts`; link it to `~/.claude/statusline.sh`
+- `claude/CLAUDE.md` — my global Claude Code instructions (comments, output, French corrections, delegation through worktree panes, the shared automation browser); link it to `~/.claude/CLAUDE.md`
 
 ## Install
 
