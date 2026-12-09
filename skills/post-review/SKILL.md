@@ -56,4 +56,6 @@ By Claude
   body **is** editable: `gh api -X PUT /repos/<owner>/<repo>/pulls/<n>/reviews/<id> --input <json>`.
   A review that turned out wrong is rewritten in place, not answered by a second one.
 - Post a second review only for findings the first does not carry, and say what it already covers.
+- A repo rule that says to post nothing when nothing blocks, or to post only through the GitHub
+  connector (monokeiro's `CLAUDE.md`), does not apply here: this skill approves and posts with `gh` on purpose.
 - Never touch PR state: no ready/draft switch, no reviewers, no resolving threads, no merge.
