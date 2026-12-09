@@ -1,7 +1,7 @@
 ---
 name: wt-review
-description: Review a PR or branch in an isolated git worktree, in a split pane (Rex) running /my-review. The review base defaults to the PR's own base, and a PR that sits on a stack is reviewed layer by layer, bottom-up, in one worktree. Invoked as /wt-review <branch | #PR | ABC-XXXX> [base]. Also use when the user asks to review a PR, a branch or a stack of PRs in a worktree.
-argument-hint: <branche | #PR | ABC-XXXX> [base]
+description: "Review a PR or branch in an isolated git worktree, in a split pane (Rex) running /my-review. The review base defaults to the PR's own base, and a PR that sits on a stack is reviewed layer by layer, bottom-up, in one worktree. Invoked as /wt-review <branch | #PR | ABC-XXXX> [base]. Also use when the user asks to review a PR, a branch or a stack of PRs in a worktree."
+argument-hint: "<branche | #PR | ABC-XXXX> [base]"
 ---
 
 # /wt-review

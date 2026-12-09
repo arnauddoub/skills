@@ -1,6 +1,6 @@
 ---
 name: wt-clean
-description: Remove git worktrees safely. Invoked as /wt-clean [name] — with a name, removes that worktree; without arguments, sweeps all stale worktrees (merged branches, orphaned locks, prunable entries). Also use when the user asks to clean up or remove worktrees ("nettoie fix-auth", "supprime les worktrees obsolètes").
+description: Remove git worktrees safely. Invoked as /wt-clean [name] — with a name, removes that worktree; without arguments, sweeps the disposable ones (clean, pushed, no live session), orphaned locks and prunable entries, and stops orphaned dev stacks. Also use when the user asks to clean up or remove worktrees ("nettoie fix-auth", "supprime les worktrees obsolètes").
 argument-hint: "[nom]"
 ---
 
@@ -26,4 +26,4 @@ Closing a pane never removes its worktree — cleanup is always explicit, via th
 5. Propose and wait: anything dirty, carrying an unpushed commit, with no upstream, or with a live session (approving one runs *With a name*, which closes its pane and ends that session) — and the leftover directories from step 1, which git no longer knows and may hold uncommitted work.
 6. **Orphaned stacks**, stopped without asking and listed as done: running `/wt-clean` is the go. Lune processes that outlived their `lune up` (`bun lune status --json` → `orphans`, from the main checkout), whatever their stack, the main checkout's included: their supervisor is dead, so nothing else will stop them, and they hold ports a stack may be given. `kill <pid>` (SIGTERM), never `-9`, then rerun the status until `orphans` is empty. Then compose projects whose `com.docker.compose.project.working_dir` is under `<root>/.claude/worktrees/` but no longer exists (`docker ps -a --format '{{.Label "com.docker.compose.project"}} {{.Label "com.docker.compose.project.working_dir"}}'`): remove them with `docker rm -fv` and `docker rmi`, selected by project label — the directory is gone, so there is nothing to `cd` into and no teardown command to run.
 
-**Why not "no own commits":** `/wt-review` and `/wt-open` create worktrees on branches that carry commits by definition, so that condition never fires and every sweep asks for confirmation. Pushed is what makes a worktree disposable.
+**Pushed is what makes a worktree disposable:** `/wt-review` and `/wt-open` branches carry commits from the start, so only an unpushed commit marks work a removal would lose.

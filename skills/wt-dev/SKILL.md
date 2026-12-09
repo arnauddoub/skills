@@ -6,7 +6,7 @@ argument-hint: "[--stop]"
 
 # /wt-dev
 
-Needs a Rex terminal (`$REX_SESSION` set).
+Needs a Rex terminal.
 
 - **Start**: `~/.claude/scripts/wt-dev.sh <worktree> <slug> -- <command…>`. `<slug>` = the worktree's directory name. The command is the repo's own dev command, chosen by its instructions — if they say to ask before starting a stack, ask first. Chain a setup step through a shell: `-- sh -c 'bun run up && bun run dev --apps okeiro,api --plain'`.
 - **Plain logs**: pass the dev command's non-dashboard flag (`--plain` in monokeiro). The pane is a TTY, so a dashboard would draw full-screen, and `rex capture` returns only its current frame.
