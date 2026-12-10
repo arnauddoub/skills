@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prepare a manually-created worktree: symlinked dirs, user permissions, .worktreeinclude files.
+# Prepare a manually-created worktree: symlinked dirs, user permissions, .worktreeinclude files, bun install.
 # Usage: wt-setup.sh <repo_root> <worktree_path>
 REPO="$1"; WT="$2"
 [ -d "$REPO" ] && [ -d "$WT" ] || { echo "usage: wt-setup.sh <repo_root> <worktree_path>" >&2; exit 1; }
@@ -28,5 +28,10 @@ if [ -f "$REPO/.worktreeinclude" ]; then
       cp "$REPO/$f" "$WT/$f" && echo "copied: $f"
     fi
   done < "$REPO/.worktreeinclude"
+fi
+
+# Its own dependencies: a node_modules linked to the main checkout would be rewritten by any install run here.
+if [ -f "$WT/bun.lock" ] && [ ! -L "$WT/node_modules" ]; then
+  (cd "$WT" && bun install --frozen-lockfile) || echo "wt-setup.sh: bun install failed in $WT" >&2
 fi
 echo "setup done: $WT"
