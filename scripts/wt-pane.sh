@@ -33,7 +33,7 @@ while [ $# -gt 0 ]; do
 done
 [ -z "$PROMPT_FILE" ] || [ -f "$PROMPT_FILE" ] || { echo "wt-pane.sh: prompt file not found: $PROMPT_FILE" >&2; exit 1; }
 [ -z "$TINT" ] || [[ "$TINT" =~ ^[0-9A-Fa-f]{6}$ ]] || { echo "wt-pane.sh: --tint takes #RRGGBB, got $TINT" >&2; exit 1; }
-CMD="claude -n $(printf %q "$LABEL")"
+CMD="claude -n $(printf %q "$LABEL") --settings $(printf %q '{"outputStyle":"Concise"}')"
 for a in "${ARGS[@]}"; do CMD+=" $(printf %q "$a")"; done
 [ -z "$PROMPT_FILE" ] || CMD+=" \"\$(cat $(printf %q "$PROMPT_FILE"))\""
 [ -z "$TINT" ] || CMD="printf '\\033]11;#$TINT\\007'; $CMD"
