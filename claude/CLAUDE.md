@@ -16,6 +16,7 @@
 
 - Sur une revue : uniquement les points actionnables.
 - Un message que je dois envoyer à quelqu'un va dans un bloc ```text, jamais en citation `>` : le terminal préfixe chaque ligne citée d'un trait qui part au copier-coller.
+- Un plan, un état des lieux ou un compte rendu va droit au but : la recommandation et la décision attendue d'abord, puis seulement les faits qui la font pencher, chaque coût marqué mesuré ou estimé. L'enquête reste complète ; ce qui a été vérifié sans rien changer ne s'écrit pas, je le demande si j'en ai besoin.
 
 ## Français
 
