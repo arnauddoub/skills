@@ -28,7 +28,7 @@ Rules: literal absolute paths everywhere; `git -C <path>`, never `cd && git`. Re
 6. **Write the brief** to `~/.claude/briefs/<SLUG>.md` (`mkdir -p` it), then `wt-pane.sh '<worktree>' '<SLUG>' --label '<LABEL>' --tint '#172641' --model fable --prompt-file ~/.claude/briefs/<SLUG>.md`. Never pass the brief as a plain argument: an apostrophe in it breaks the quoting of your own command line. The brief is the session's initial prompt, written in the conversation language. It carries:
    - the project: name, identifier, URL, lead, priority, start and target dates, labels
    - the issues, numbered as the project orders them (title prefix, milestone, else creation order): `ID — title [status]`, with their parent/child structure
-   - the role: scoping and breakdown first — read the issues, the existing code they touch and the relevant decision records, then propose a plan and wait for the user's agreement before any code; each issue is then worked in its own worktree via `/wt-open`, carrying the decisions taken here; never create tickets or commits without an explicit request
+   - the role: scoping and breakdown first — read the issues, the existing code they touch and the relevant decision records, then propose a plan and wait for the user's agreement before any code; each issue is then worked in its own worktree via `/wt-open`, carrying the decisions taken here; it then directs those sessions: reads their plans and diffs itself, decides the technical questions, and brings to the user only what is theirs to decide, with a recommendation; never create tickets or commits without an explicit request
 7. Confirm with the template below. The branch initially tracks `origin/main`; first push should be `git push -u origin <BRANCH>`.
 
 ## Output
