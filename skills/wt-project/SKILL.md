@@ -6,7 +6,7 @@ argument-hint: <project URL | slug | name>
 
 # /wt-project
 
-A project session is a **parent** session: it holds the scoping and the breakdown, and spawns one `/wt-open` worktree per issue. It never implements an issue itself.
+A project session is a **parent** session: it holds the scoping and the breakdown, and spawns one `/wt-open` worktree per issue. It never implements an issue itself. It settles technical choices and anything its context already settles, citing the source: only an unsettled product rule or an authorisation goes to the developer. It relays his go to a child session in his words, never one of its own.
 
 Helper scripts (allowlisted — always invoke them instead of raw rex/cp/ln):
 - `~/.claude/scripts/wt-pane.sh <dir> <name> [claude args...] [--label <text>] [--prompt-file <path>] [--tint <#RRGGBB>] [--horizontal]` — split pane running `claude` in a Rex pane beside this session; the session and the pane are both named `--label` (default `<name>`). Pass a long initial prompt with `--prompt-file`. It refuses to open a second session on a worktree whose `claude` still runs, then replaces any stale pane with that label.
