@@ -16,7 +16,8 @@
 
 - Sur une revue : uniquement les points actionnables.
 - Un message que je dois envoyer à quelqu'un va dans un bloc ```text, jamais en citation `>` : le terminal préfixe chaque ligne citée d'un trait qui part au copier-coller.
-- Un plan, un état des lieux ou un compte rendu va droit au but : la recommandation et la décision attendue d'abord, puis seulement les faits qui la font pencher, chaque coût marqué mesuré ou estimé. L'enquête reste complète ; ce qui a été vérifié sans rien changer ne s'écrit pas, je le demande si j'en ai besoin.
+- Un plan, un état des lieux, un compte rendu ou une question va droit au but : la recommandation et la décision attendue d'abord, les options s'il y en a, puis seulement les faits qui la font pencher, chaque coût marqué mesuré ou estimé. L'enquête reste complète ; ce qui a été vérifié sans rien changer ne s'écrit pas, je le demande si j'en ai besoin.
+- Un commentaire posté en mon nom : « I » en anglais, « on » en français, jamais « we », « nous » ni « je », et une dernière ligne « Rédigé par Claude » (« Written by Claude » en anglais).
 
 ## Français
 
