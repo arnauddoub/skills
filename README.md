@@ -13,6 +13,7 @@ Claude Code skills for a git worktree workflow on macOS + [Rex](https://rex.supe
 | `/wt-clean [name]` | Safe removal, pane and dev stack included. Without arguments, sweeps: auto-removes only trivially safe worktrees (clean + nothing unpushed + no running session), asks before touching anything with real work in it. |
 | `/my-review [fixed-point]` | Two-axis code review (Standards + Spec, via [mattpocock/skills](https://github.com/mattpocock/skills)' `code-review`) reported as a verdict-first summary grouped by severity. This is what `/wt-review` launches in its pane. |
 | `/post-review [blocking\|all] [PR]` | Submit the findings of a review already in context as a GitHub review: bare **Approve** when nothing blocks, **Comment** otherwise (never request-changes), blocking points only by default. Cites what each finding contradicts; signs off as Claude. |
+| `/memory-review [topic]` | Review the current project's Claude memory: every note checked against the repo, the tickets and the other notes, then a numbered list of what to delete, merge, fix or promote to `CLAUDE.md`. Applies only the approved lines, after a backup. |
 
 Each pane is labelled with what it works on — `PRO-1787 · Transplant specific block`, `#5029 · group the patient's conditions…`, a project's name — and the Claude session takes the same name (`claude -n`). Its background tells the kind of work apart: red for a `fix/` or `hotfix/` branch, blue for a project, green for a review, the theme's own for anything else.
 
